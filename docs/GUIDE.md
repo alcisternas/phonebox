@@ -118,6 +118,26 @@ PhoneBox afterwards so it finds ffmpeg in PATH, or enter ffmpeg's full path in t
 a Camera widget for it is on the phone's screen, at 5 frames a second by default; pick 1 to 10 next to the camera (smoother costs more CPU on the PC and more data to the phone), and expect a short delay. Choose
 **UDP** for a camera that doesn't stream over TCP. At most 4 cameras play at the same time.
 
+For **UniFi Protect** cameras, use the RTSP or RTSPS address supplied by Protect in the **Camera** widget, not a
+`camera.*` entity in the **Home Assistant** entity widget: the latter shows states and controls, not the camera's video.
+If an RTSPS source shows no picture and ffmpeg reports `certificate verify failed`, check the certificate chain and
+server name trusted by ffmpeg on the computer. An `rtsps://` address being accepted in settings does not mean the
+certificate is trusted. In one local test (December 2026), ffmpeg rejected an RTSPS endpoint's certificate with a
+**fictitious stream path**; two camera sources subsequently displayed through local RTSP, as reported by the operator.
+This does not prove the certificate was the only cause of the original failures. Plain RTSP is not encrypted, even on a
+LAN: keep the stream private, do not forward its port to the internet, and do not share full stream addresses or raw
+ffmpeg output (which may include access details). The camera URL also appears in ffmpeg's process arguments on the PC.
+
+**Camera is video-only.** The agent turns the stream into JPEG frames and drops audio (`-an`): neither listening to the
+camera's microphone nor speaking through its speaker is supported by this widget. A UniFi Protect `media_player` in
+Home Assistant may play files or text-to-speech **to** a camera speaker, but it does not turn the PhoneBox entity widget
+into a live intercom. Home Assistant's general two-way-audio feature requires support from the specific camera
+integration; do not assume UniFi Protect supports it. If talkback in the Protect app works only sometimes, test the
+same camera from another phone and another talkback-capable camera from the same phone on the same network before
+attributing the failure to permissions or firewall rules. Audio playback and live talkback may follow different paths.
+Any future door-release control is separate from camera viewing: verify the physical circuit and use an explicitly
+authorized, momentary action rather than a one-tap entity toggle.
+
 **News feeds** displays headlines from your RSS and Atom feeds. Configure feeds in **Settings › General › News feeds** individually or use **Import feeds (OPML / bulk)** to load feeds from an OPML export file (from Feedly, Inoreader, NetNewsWire, etc.) or paste text lines in `Category | Name | URL` (or `Name | URL`) format. Feeds can be organized into categories, and individual News feeds widgets can filter headlines by category using the **Only this category** option, or by feed name using **Only this feed**. With **Open articles on the PC** enabled, tapping a headline opens it in your computer's default browser.
 
 **Trackpad** turns a tile into a laptop-style touchpad for the computer with precision acceleration, tap to click, two fingers to right-click, hold to drag, and two-finger scrolling or an optional edge scrollbar. For safety, mouse control is turned off by default: check **Allow controlling the mouse from the phone** in the widget's settings on an enabled page. Supported on Windows (native input), Linux (with `xdotool` under X11; Wayland sessions block synthetic mouse input) and macOS (Quartz events; the agent needs the Accessibility permission, the same one that sends keys).
